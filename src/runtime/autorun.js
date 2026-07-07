@@ -56,6 +56,12 @@ function buildTestSignatureHtml() {
  * Must call event.completed() to signal completion (60s max runtime).
  */
 function onNewMessageComposeHandler(event) {
+  // DIAGNOSTIC: this logs the instant the handler is entered. If runtime
+  // logging shows this line, activation/association works and any problem is
+  // downstream in setSignatureAsync. If it never appears, the handler isn't
+  // firing at all (association or activation issue).
+  console.log("GIB-SIG: onNewMessageComposeHandler fired.");
+
   var signatureHtml = buildTestSignatureHtml();
 
   // Guard: stay under the 30,000-char API limit.
@@ -86,12 +92,22 @@ function onNewMessageComposeHandler(event) {
   );
 }
 
-// Office is ready, then associate the handler.
-// Office.actions.associate binds the manifest FunctionName to this handler.
+// ---------------------------------------------------------------------------
+// Handler association.
+//
+// This is the part that binds the manifest's LaunchEvent FunctionName
+// ("onNewMessageComposeHandler") to the JavaScript function above.
+//
+// Per Microsoft's documented pattern and community-verified examples, the
+// association must be registered as the runtime loads. It is called directly
+// (not gated behind a `typeof Office` check, which can cause the association
+// to be skipped in the browser runtime that Outlook on the web uses).
+//
+// The association is placed inside Office.onReady so it runs once Office.js
+// has initialized the runtime, which is the reliable point for it.
+// ---------------------------------------------------------------------------
 Office.onReady(function () {
-  // no-op; association below is what matters for event-based activation
-});
-
-if (typeof Office !== "undefined" && Office.actions && Office.actions.associate) {
+  // Associate the manifest FunctionName with the handler.
+  // This line is what actually wires up event-based activation.
   Office.actions.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
-}
+});
