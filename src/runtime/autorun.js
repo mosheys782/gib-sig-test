@@ -16,10 +16,10 @@
  *   - SVG not supported for images — PNG/JPG only.
  */
 
-// The hosted logo URL. REPLACE {{HOST_BASE}} at deploy time with your
+// The hosted logo URL. REPLACE https://mosheys782.github.io/gib-sig-test at deploy time with your
 // GitHub Pages / Azure static host base URL (no trailing slash).
 // Example final value: https://yourname.github.io/gib-sig-test/assets/test-logo.png
-var LOGO_URL = "{{HOST_BASE}}/assets/test-logo.png";
+var LOGO_URL = "https://mosheys782.github.io/gib-sig-test/assets/test-logo.png";
 
 /**
  * Builds the test signature HTML.

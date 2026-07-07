@@ -7,10 +7,9 @@
   (Android/iOS). Since the entire point of this test is Outlook Android,
   we must use the add-in-only XML manifest.
 
-  DEPLOY-TIME REPLACEMENTS (search for {{...}}):
-    {{ADDIN_GUID}}   A unique GUID for this add-in. Generate one (see runbook).
-    {{HOST_BASE}}    Your HTTPS host base, no trailing slash.
-                     e.g. https://YOURNAME.github.io/gib-sig-test
+  CONFIGURED VALUES (already filled in):
+    Add-in GUID: 69f95d78-7112-459a-b10e-22b806ce8fe6
+    Host base:   https://mosheys782.github.io/gib-sig-test
 
   SINGLE-USER SCOPING:
     A manifest does not scope to one user by itself. You scope to one user
@@ -24,14 +23,14 @@
   xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
   xsi:type="MailApp">
 
-  <Id>{{ADDIN_GUID}}</Id>
+  <Id>69f95d78-7112-459a-b10e-22b806ce8fe6</Id>
   <Version>1.0.0.0</Version>
   <ProviderName>Gancfried Insurance Brokerage Inc.</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="GIB Signature Test" />
   <Description DefaultValue="Single-user test: injects an HTML signature on new message compose." />
-  <IconUrl DefaultValue="{{HOST_BASE}}/assets/icon-64.png" />
-  <HighResolutionIconUrl DefaultValue="{{HOST_BASE}}/assets/icon-128.png" />
+  <IconUrl DefaultValue="https://mosheys782.github.io/gib-sig-test/assets/icon-64.png" />
+  <HighResolutionIconUrl DefaultValue="https://mosheys782.github.io/gib-sig-test/assets/icon-128.png" />
   <SupportUrl DefaultValue="https://www.gibusa.com" />
 
   <!-- Hosts this add-in targets -->
@@ -51,7 +50,7 @@
   <FormSettings>
     <Form xsi:type="ItemRead">
       <DesktopSettings>
-        <SourceLocation DefaultValue="{{HOST_BASE}}/src/runtime/autorun.html" />
+        <SourceLocation DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/autorun.html" />
         <RequestedHeight>250</RequestedHeight>
       </DesktopSettings>
     </Form>
@@ -118,8 +117,8 @@
 
       <Resources>
         <bt:Urls>
-          <bt:Url id="WebViewRuntime.Url" DefaultValue="{{HOST_BASE}}/src/runtime/autorun.html" />
-          <bt:Url id="JSRuntime.Url" DefaultValue="{{HOST_BASE}}/src/runtime/autorun.js" />
+          <bt:Url id="WebViewRuntime.Url" DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/autorun.html" />
+          <bt:Url id="JSRuntime.Url" DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/autorun.js" />
         </bt:Urls>
         <bt:ShortStrings>
           <bt:String id="GroupLabel" DefaultValue="GIB Signature Test" />
