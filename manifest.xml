@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  GIB HTML Signature — Single-User Test Manifest (add-in-only XML manifest)
+  GIB Email Signature — Marc Cohen (PRODUCTION)
 
-  WHY XML AND NOT THE UNIFIED (JSON) MANIFEST:
-  The unified Microsoft 365 manifest is NOT yet supported on Outlook mobile
-  (Android/iOS). Since the entire point of this test is Outlook Android,
-  we must use the add-in-only XML manifest.
+  Add-in GUID: e8a046a9-ab0f-44c2-9107-0d021bc2b185
+  (Distinct from the test add-in's GUID. Two add-ins cannot share an Id.)
 
-  CONFIGURED VALUES (already filled in):
-    Add-in GUID: 69f95d78-7112-459a-b10e-22b806ce8fe6
-    Host base:   https://mosheys782.github.io/gib-sig-test
+  Host base: https://mosheys782.github.io/gib-sig-test
+  Runtime:   /src/runtime/prod/autorun.js  (+ autorun.html)
 
-  SINGLE-USER SCOPING:
-    A manifest does not scope to one user by itself. You scope to one user
-    at DEPLOYMENT time in the M365 admin center by assigning the add-in to
-    a single user (or a one-member group). See the runbook, Step 5.
+  MANIFEST TYPE: add-in-only XML.
+  The unified (JSON) manifest is NOT supported on Outlook mobile, so it cannot
+  be used here — mobile support is the entire point.
+
+  DEPLOYMENT SCOPE:
+  Assign to Marc Cohen's mailbox only, in M365 admin center > Integrated apps.
+  The manifest does not scope users; deployment does.
+
+  IMPORTANT — REMOVE THE TEST ADD-IN FIRST:
+  Only one event-based add-in's signature will apply predictably. Microsoft's
+  docs state that if multiple event-based add-ins are installed they run
+  sequentially — meaning a second one can overwrite the first. Remove
+  "GIB Signature Test" before (or when) deploying this to the same mailbox.
 -->
 <OfficeApp
   xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
@@ -23,34 +29,30 @@
   xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
   xsi:type="MailApp">
 
-  <Id>69f95d78-7112-459a-b10e-22b806ce8fe6</Id>
+  <Id>e8a046a9-ab0f-44c2-9107-0d021bc2b185</Id>
   <Version>1.0.0.0</Version>
   <ProviderName>Gancfried Insurance Brokerage Inc.</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="GIB Signature Test" />
-  <Description DefaultValue="Single-user test: injects an HTML signature on new message compose." />
+  <DisplayName DefaultValue="GIB Email Signature" />
+  <Description DefaultValue="Applies the Gancfried Insurance Brokerage email signature to new messages, replies, and forwards." />
   <IconUrl DefaultValue="https://mosheys782.github.io/gib-sig-test/assets/icon-64.png" />
   <HighResolutionIconUrl DefaultValue="https://mosheys782.github.io/gib-sig-test/assets/icon-128.png" />
-  <SupportUrl DefaultValue="https://www.gibusa.com" />
+  <SupportUrl DefaultValue="https://myinsurancebrokerage.com/" />
 
-  <!-- Hosts this add-in targets -->
   <Hosts>
     <Host Name="Mailbox" />
   </Hosts>
 
-  <!-- Base requirement: Mailbox 1.1 for the legacy node; the real event
-       capability is declared in VersionOverrides below. -->
   <Requirements>
     <Sets>
       <Set Name="Mailbox" MinVersion="1.1" />
     </Sets>
   </Requirements>
 
-  <!-- Legacy form (required); real behavior is in VersionOverrides -->
   <FormSettings>
     <Form xsi:type="ItemRead">
       <DesktopSettings>
-        <SourceLocation DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/autorun.html" />
+        <SourceLocation DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/prod/autorun.html" />
         <RequestedHeight>250</RequestedHeight>
       </DesktopSettings>
     </Form>
@@ -64,9 +66,6 @@
 
   <DisableEntityHighlighting>false</DisableEntityHighlighting>
 
-  <!-- ======================================================================
-       VersionOverrides v1.1 — declares event-based activation + MOBILE support
-       ====================================================================== -->
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
     <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
 
@@ -79,29 +78,28 @@
       <Hosts>
         <Host xsi:type="MailHost">
 
-          <!-- Runtime that loads the event handler.
-               HTML page for browser-based runtimes (web, Mac, new Windows);
-               JS override for classic Windows. Mobile uses the same runtime. -->
+          <!-- Browser runtime loads the HTML, which loads the JS.
+               The Override provides the JS directly for classic Outlook on Windows.
+               The resid here MUST match the SourceLocation resids below. -->
           <Runtimes>
             <Runtime resid="WebViewRuntime.Url">
               <Override type="javascript" resid="JSRuntime.Url" />
             </Runtime>
           </Runtimes>
 
-          <!-- DESKTOP form factor: required container for LaunchEvents -->
+          <!-- Desktop: Outlook on Windows (new + classic), Mac, and the web -->
           <DesktopFormFactor>
             <FunctionFile resid="WebViewRuntime.Url" />
-
             <ExtensionPoint xsi:type="LaunchEvent">
               <LaunchEvents>
+                <!-- Covers new messages AND reply / reply-all / forward -->
                 <LaunchEvent Type="OnNewMessageCompose" FunctionName="onNewMessageComposeHandler" />
               </LaunchEvents>
               <SourceLocation resid="WebViewRuntime.Url" />
             </ExtensionPoint>
           </DesktopFormFactor>
 
-          <!-- MOBILE form factor: THIS is what enables the Android/iOS test.
-               Mobile event-based activation supports OnNewMessageCompose. -->
+          <!-- Mobile: Outlook on Android and iOS -->
           <MobileFormFactor>
             <FunctionFile resid="WebViewRuntime.Url" />
             <ExtensionPoint xsi:type="LaunchEvent">
@@ -117,14 +115,14 @@
 
       <Resources>
         <bt:Urls>
-          <bt:Url id="WebViewRuntime.Url" DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/autorun.html" />
-          <bt:Url id="JSRuntime.Url" DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/autorun.js" />
+          <bt:Url id="WebViewRuntime.Url" DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/prod/autorun.html" />
+          <bt:Url id="JSRuntime.Url" DefaultValue="https://mosheys782.github.io/gib-sig-test/src/runtime/prod/autorun.js" />
         </bt:Urls>
         <bt:ShortStrings>
-          <bt:String id="GroupLabel" DefaultValue="GIB Signature Test" />
+          <bt:String id="GroupLabel" DefaultValue="GIB Email Signature" />
         </bt:ShortStrings>
         <bt:LongStrings>
-          <bt:String id="GroupTooltip" DefaultValue="Injects an HTML signature on new message compose." />
+          <bt:String id="GroupTooltip" DefaultValue="Applies the Gancfried Insurance Brokerage email signature." />
         </bt:LongStrings>
       </Resources>
 
